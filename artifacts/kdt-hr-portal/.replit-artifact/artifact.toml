@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "KDT HR Portal"
+version = "1.0.0"
+id = "artifacts/kdt-hr-portal"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 18810
+
+[services.development]
+run = "pnpm --filter @workspace/kdt-hr-portal run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/kdt-hr-portal", "run", "build" ]
+publicDir = "artifacts/kdt-hr-portal/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "18810"
+BASE_PATH = "/"

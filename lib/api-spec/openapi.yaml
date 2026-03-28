@@ -1,22 +1,28 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: KDT HR Portal API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication operations
+  - name: codes
+    description: Access code management
+  - name: applications
+    description: HR applications
+  - name: spectate
+    description: Real-time spectate sessions
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +30,271 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /auth/validate-code:
+    post:
+      operationId: validateCode
+      tags: [auth]
+      summary: Validate an access code
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ValidateCodeRequest"
+      responses:
+        "200":
+          description: Code validation result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidateCodeResponse"
+        "429":
+          description: Too many attempts
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/session:
+    get:
+      operationId: getSession
+      tags: [auth]
+      summary: Get current session info
+      responses:
+        "200":
+          description: Session info
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SessionInfo"
+
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      summary: Logout current session
+      responses:
+        "200":
+          description: Logged out
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /codes/generate:
+    post:
+      operationId: generateCodes
+      tags: [codes]
+      summary: Generate new access codes (admin only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GenerateCodesRequest"
+      responses:
+        "200":
+          description: Generated codes
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GenerateCodesResponse"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /codes/list:
+    get:
+      operationId: listCodes
+      tags: [codes]
+      summary: List all access codes (admin only)
+      responses:
+        "200":
+          description: List of access codes
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CodeListResponse"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /applications/submit:
+    post:
+      operationId: submitApplication
+      tags: [applications]
+      summary: Submit an HR application
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ApplicationSubmitRequest"
+      responses:
+        "200":
+          description: Application submitted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApplicationSubmitResponse"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /applications/list:
+    get:
+      operationId: listApplications
+      tags: [applications]
+      summary: List all applications (admin only)
+      responses:
+        "200":
+          description: List of applications
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApplicationListResponse"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /applications/{id}:
+    get:
+      operationId: getApplication
+      tags: [applications]
+      summary: Get a single application (admin only)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Application detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApplicationDetailResponse"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /applications/{id}/review:
+    post:
+      operationId: markApplicationReviewed
+      tags: [applications]
+      summary: Mark an application as reviewed (admin only)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Application marked as reviewed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /applications/export:
+    get:
+      operationId: exportApplicationsCsv
+      tags: [applications]
+      summary: Export applications as CSV (admin only)
+      responses:
+        "200":
+          description: CSV file
+          content:
+            text/csv:
+              schema:
+                type: string
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /spectate/sessions:
+    get:
+      operationId: getSpectateSessions
+      tags: [spectate]
+      summary: Get active spectate sessions (admin only)
+      responses:
+        "200":
+          description: Active sessions
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SpectateSessionsResponse"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /spectate/{sessionId}:
+    get:
+      operationId: getSpectateSessionData
+      tags: [spectate]
+      summary: Get live form data for a session (admin only)
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Session data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SpectateSessionDataResponse"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +305,285 @@ components:
       required:
         - status
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+      required:
+        - error
+
+    SuccessResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+      required:
+        - success
+
+    ValidateCodeRequest:
+      type: object
+      properties:
+        code:
+          type: string
+          minLength: 12
+          maxLength: 12
+      required:
+        - code
+
+    ValidateCodeResponse:
+      type: object
+      properties:
+        valid:
+          type: boolean
+        type:
+          type: string
+          enum: [candidate, admin, invalid]
+        message:
+          type: string
+      required:
+        - valid
+        - type
+
+    SessionInfo:
+      type: object
+      properties:
+        authenticated:
+          type: boolean
+        role:
+          type: string
+          enum: [candidate, admin, none]
+        code:
+          type: string
+        applicationSubmitted:
+          type: boolean
+      required:
+        - authenticated
+        - role
+
+    GenerateCodesRequest:
+      type: object
+      properties:
+        count:
+          type: integer
+          minimum: 1
+          maximum: 50
+      required:
+        - count
+
+    GenerateCodesResponse:
+      type: object
+      properties:
+        codes:
+          type: array
+          items:
+            type: string
+        count:
+          type: integer
+      required:
+        - codes
+        - count
+
+    AccessCode:
+      type: object
+      properties:
+        code:
+          type: string
+        status:
+          type: string
+          enum: [unused, used]
+        createdAt:
+          type: string
+        usedAt:
+          type: string
+      required:
+        - code
+        - status
+        - createdAt
+
+    CodeListResponse:
+      type: object
+      properties:
+        codes:
+          type: array
+          items:
+            $ref: "#/components/schemas/AccessCode"
+        total:
+          type: integer
+      required:
+        - codes
+        - total
+
+    ApplicationSubmitRequest:
+      type: object
+      properties:
+        fullName:
+          type: string
+          minLength: 2
+          maxLength: 200
+        age:
+          type: integer
+          minimum: 18
+          maximum: 120
+        country:
+          type: string
+        stateRegion:
+          type: string
+        whyJoin:
+          type: string
+          minLength: 50
+          maxLength: 5000
+        experience:
+          type: string
+          maxLength: 5000
+        agreedToTos:
+          type: boolean
+      required:
+        - fullName
+        - age
+        - country
+        - stateRegion
+        - whyJoin
+        - agreedToTos
+
+    ApplicationSubmitResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        confirmationNumber:
+          type: string
+        message:
+          type: string
+      required:
+        - success
+        - confirmationNumber
+
+    Application:
+      type: object
+      properties:
+        id:
+          type: string
+        code:
+          type: string
+        fullName:
+          type: string
+        age:
+          type: integer
+        country:
+          type: string
+        stateRegion:
+          type: string
+        whyJoin:
+          type: string
+        experience:
+          type: string
+        submittedAt:
+          type: string
+        status:
+          type: string
+          enum: [pending, reviewed]
+        confirmationNumber:
+          type: string
+      required:
+        - id
+        - code
+        - fullName
+        - age
+        - country
+        - stateRegion
+        - whyJoin
+        - submittedAt
+        - status
+        - confirmationNumber
+
+    ApplicationListResponse:
+      type: object
+      properties:
+        applications:
+          type: array
+          items:
+            $ref: "#/components/schemas/Application"
+        total:
+          type: integer
+      required:
+        - applications
+        - total
+
+    ApplicationDetailResponse:
+      type: object
+      properties:
+        application:
+          $ref: "#/components/schemas/Application"
+      required:
+        - application
+
+    SpectateSession:
+      type: object
+      properties:
+        sessionId:
+          type: string
+        maskedCode:
+          type: string
+        startedAt:
+          type: string
+        lastActivity:
+          type: string
+        currentStep:
+          type: string
+      required:
+        - sessionId
+        - maskedCode
+        - startedAt
+        - lastActivity
+        - currentStep
+
+    SpectateSessionsResponse:
+      type: object
+      properties:
+        sessions:
+          type: array
+          items:
+            $ref: "#/components/schemas/SpectateSession"
+        count:
+          type: integer
+      required:
+        - sessions
+        - count
+
+    SpectateSessionDataResponse:
+      type: object
+      properties:
+        sessionId:
+          type: string
+        maskedCode:
+          type: string
+        formData:
+          type: object
+          properties:
+            fullName:
+              type: string
+            age:
+              type: string
+            country:
+              type: string
+            stateRegion:
+              type: string
+            whyJoin:
+              type: string
+            experience:
+              type: string
+          additionalProperties: true
+        currentStep:
+          type: string
+        lastActivity:
+          type: string
+      required:
+        - sessionId
+        - maskedCode
+        - formData
+        - currentStep

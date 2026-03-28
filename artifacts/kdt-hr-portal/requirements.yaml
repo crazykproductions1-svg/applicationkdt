@@ -1,0 +1,18 @@
+packages:
+  "framer-motion": "For premium page transitions and interactive micro-animations"
+  "socket.io-client": "Required for real-time spectating of candidate applications"
+  "react-hook-form": "For robust form state management and validation"
+  "@hookform/resolvers": "For Zod validation integration with react-hook-form"
+  "date-fns": "For formatting dates in the admin dashboard"
+  "clsx": "For conditional class merging in reusable components"
+  "tailwind-merge": "For merging tailwind classes safely"
+
+images:
+  - path: "artifacts/kdt-hr-portal/public/images/hero-bg.png"
+    description: "Abstract high-tech background, dark navy blue base with glowing neon cyan/blue geometric lines and subtle tech HUD elements, blurred depth of field"
+    aspect_ratio: "16:9"
+
+notes:
+  - "The API hooks are already generated in @workspace/api-client-react and will be imported from there."
+  - "Assuming Socket.io server is running on the same origin with path '/socket.io'."
+  - "Dark mode is the default and only mode for this premium tech portal."
