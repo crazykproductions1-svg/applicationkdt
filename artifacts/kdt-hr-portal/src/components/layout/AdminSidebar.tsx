@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { LayoutDashboard, Key, Users, Activity, ChevronRight } from "lucide-react";
+import { LayoutDashboard, Key, Users, Activity, ChevronRight, Github } from "lucide-react";
 import { cn } from "@/components/ui/button";
 
 const navItems = [
@@ -7,6 +7,7 @@ const navItems = [
   { name: "Access Codes", href: "/admin/codes", icon: Key },
   { name: "Applications", href: "/admin/applications", icon: Users },
   { name: "Live Spectate", href: "/admin/spectate", icon: Activity },
+  { name: "GitHub Push", href: "/admin/github", icon: Github },
 ];
 
 export function AdminSidebar() {

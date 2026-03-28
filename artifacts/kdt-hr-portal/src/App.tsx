@@ -16,6 +16,7 @@ import AdminDashboard from "@/pages/admin/dashboard";
 import AdminCodes from "@/pages/admin/codes";
 import AdminApplications from "@/pages/admin/applications";
 import AdminSpectate from "@/pages/admin/spectate";
+import AdminGithub from "@/pages/admin/github";
 import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient();
@@ -88,6 +89,13 @@ function Router() {
           {() => (
             <AdminLayout>
               <ProtectedAdminRoute component={AdminSpectate} />
+            </AdminLayout>
+          )}
+        </Route>
+        <Route path="/admin/github">
+          {() => (
+            <AdminLayout>
+              <ProtectedAdminRoute component={AdminGithub} />
             </AdminLayout>
           )}
         </Route>
