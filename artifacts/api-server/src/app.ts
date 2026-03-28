@@ -1,6 +1,5 @@
-import express, { type Express } from "express";
+import express, { type Express, type Request, type Response, type NextFunction } from "express";
 import cors from "cors";
-import pinoHttp from "pino-http";
 import session from "express-session";
 import router from "./routes/index.js";
 import { logger } from "./lib/logger.js";
@@ -9,27 +8,22 @@ const app: Express = express();
 
 app.set("trust proxy", 1);
 
-app.use(
-  pinoHttp({
-    logger,
-    serializers: {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      req(req: any) {
-        return {
-          id: req.id,
-          method: req.method,
-          url: typeof req.url === "string" ? req.url.split("?")[0] : req.url,
-        };
+let reqId = 0;
+app.use((req: Request, res: Response, next: NextFunction) => {
+  const id = ++reqId;
+  const start = Date.now();
+  res.on("finish", () => {
+    logger.info(
+      {
+        req: { id, method: req.method, url: req.path },
+        res: { statusCode: res.statusCode },
+        responseTime: Date.now() - start,
       },
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      res(res: any) {
-        return {
-          statusCode: res.statusCode,
-        };
-      },
-    },
-  }),
-);
+      "request completed",
+    );
+  });
+  next();
+});
 
 app.use(cors({ origin: true, credentials: true }));
 app.use(express.json());

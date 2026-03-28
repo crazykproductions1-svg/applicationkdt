@@ -1,6 +1,7 @@
 import { Router, type IRouter } from "express";
 import { exec } from "child_process";
 import { promisify } from "util";
+import { logger } from "../lib/logger.js";
 
 const execAsync = promisify(exec);
 const router: IRouter = Router();
@@ -66,7 +67,7 @@ router.post("/github/repos", requireAdmin, async (req, res): Promise<void> => {
       })),
     });
   } catch (err: any) {
-    req.log.error({ err }, "Failed to fetch GitHub repos");
+    logger.error({ err }, "Failed to fetch GitHub repos");
     res.status(500).json({ error: "Network Error", message: "Failed to reach GitHub API. Check your connection." });
   }
 });
@@ -95,7 +96,7 @@ router.post("/github/push", requireAdmin, async (req, res): Promise<void> => {
 
   try {
     const run = async (cmd: string, description: string): Promise<string> => {
-      req.log.info({ cmd: description }, "Running git command");
+      logger.info({ cmd: description }, "Running git command");
       const { stdout, stderr } = await execAsync(cmd, { cwd: workspaceRoot, timeout: 60000 });
       const out = (stdout + stderr).trim();
       if (out) logs.push(`[${description}] ${out}`);
@@ -138,7 +139,7 @@ router.post("/github/push", requireAdmin, async (req, res): Promise<void> => {
     await execAsync("git remote remove kdt-github 2>/dev/null || true", { cwd: workspaceRoot }).catch(() => {});
     const errMsg = err.stderr || err.stdout || err.message || "Unknown error";
     const safeMsg = errMsg.replace(cleanToken, "***TOKEN***");
-    req.log.error({ err: safeMsg }, "GitHub push failed");
+    logger.error({ err: safeMsg }, "GitHub push failed");
     res.status(500).json({
       error: "Push Failed",
       message: safeMsg,
